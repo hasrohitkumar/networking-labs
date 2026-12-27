@@ -1,2 +1,44 @@
-# networking-labs
-Networking fundamentals, subnetting exercises, simulated routing and switching labs, and troubleshooting practice for CCNA preparation.
+# Networking Labs
+
+A growing collection of hands-on networking practice focused on CCNA fundamentals: IPv4 addressing, switching, routing, and troubleshooting. The exercises are designed for a local simulator; they are study resources, not a record of production networking experience.
+
+## Lab 01 — IPv4 subnetting
+
+**Objective:** Divide a private /24 network into four equal subnets and assign valid host addresses without overlap.
+
+### Scenario
+
+A small office has four network segments. Each needs a gateway and at least 50 usable addresses. Start with `192.168.10.0/24`.
+
+Borrow two host bits: `2² = 4` subnets. The new prefix is `/26`, mask `255.255.255.192`, with a block size of 64 and 62 usable addresses per subnet.
+
+| Segment | Network | Example gateway | Usable host range | Broadcast |
+| --- | --- | --- | --- | --- |
+| Admin | 192.168.10.0/26 | 192.168.10.1 | .1–.62 | .63 |
+| Sales | 192.168.10.64/26 | 192.168.10.65 | .65–.126 | .127 |
+| Support | 192.168.10.128/26 | 192.168.10.129 | .129–.190 | .191 |
+| Guest | 192.168.10.192/26 | 192.168.10.193 | .193–.254 | .255 |
+
+All abbreviated addresses share the prefix `192.168.10`. The gateway consumes one usable address; 61 others remain.
+
+### Practice in a simulator
+
+1. Connect two PCs to a switch. Set PC-A to `192.168.10.10/26` and PC-B to `192.168.10.20/26`.
+2. Ping PC-B from PC-A. They should communicate on the same subnet.
+3. Change PC-B to `192.168.10.70/26`. The PCs now belong to different subnets and need routing to communicate.
+4. Restore PC-B and verify the configuration. Record the observed result separately from the expected behavior.
+
+### Check your understanding
+
+Split `192.168.20.0/24` into eight equal subnets. How many usable hosts does each provide? What are the network and broadcast addresses of the third subnet?
+
+<details>
+<summary>Answer</summary>
+
+A `/27` provides 32 addresses, of which 30 are usable. The third subnet is `192.168.20.64/27`, with broadcast `192.168.20.95`.
+
+</details>
+
+## Notes
+
+These starter materials are AI-assisted practice resources. The simulator steps above have not yet been executed; their expected results are included so they can be checked during study. As the portfolio grows, each lab will include its actual verification status.
