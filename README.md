@@ -42,3 +42,32 @@ A `/27` provides 32 addresses, of which 30 are usable. The third subnet is `192.
 ## Notes
 
 These starter materials are AI-assisted practice resources. The simulator steps above have not yet been executed; their expected results are included so they can be checked during study. As the portfolio grows, each lab will include its actual verification status.
+
+## Tool 01 — Offline IPv4 subnet calculator
+
+Use Python 3 (no third-party packages or network access needed):
+
+```bash
+python3 subnet_calc.py 192.168.10.70/26
+```
+
+Expected output:
+
+```text
+Network           192.168.10.64/26
+Subnet mask       255.255.255.192
+Wildcard mask     0.0.0.63
+Broadcast         192.168.10.127
+Usable range      192.168.10.65 - 192.168.10.126
+Usable addresses  62
+```
+
+The calculator accepts a host address with an IPv4 prefix and finds its subnet. It handles /31 point-to-point links and /32 host routes separately and avoids enumerating hosts, so even /0 is quick.
+
+Run the five automated tests (including invalid input):
+
+```bash
+python3 -m unittest -v
+```
+
+All five tests passed, and the example, /31, /32 and invalid-prefix CLI behavior were checked on Dec 28, 2026. This is an AI-assisted study utility, not a claim of personal project completion.
