@@ -71,3 +71,75 @@ python3 -m unittest -v
 ```
 
 All five tests passed, and the example, /31, /32 and invalid-prefix CLI behavior were checked on Dec 28, 2026. This is an AI-assisted study utility, not a claim of personal project completion.
+
+
+## Lab 02 — Troubleshooting an access VLAN
+
+**Objective:** Diagnose a failed ping between two hosts in the same IPv4 subnet.
+
+This builds on the Admin subnet from Lab 01. It is a simulated fault case; the switch output below is illustrative, not captured from a running device.
+
+### Topology
+
+```text
+PC-A (.10/26) ---- Fa0/1 [ S1 ] Fa0/2 ---- PC-B (.20/26)
+                         VLAN 10 intended
+```
+
+| Device | IPv4 address | Subnet mask | Intended VLAN |
+| --- | --- | --- | --- |
+| PC-A | 192.168.10.10 | 255.255.255.192 | 10 |
+| PC-B | 192.168.10.20 | 255.255.255.192 | 10 |
+
+Both links are assumed up. No router or default gateway is required for communication within this subnet.
+
+### Fault case
+
+PC-A cannot ping PC-B. Their IP addresses and subnet masks are correct. Inspect the switch's VLAN membership.
+
+Sample output (abridged):
+
+```text
+S1# show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- ----------------
+10   Admin                            active    Fa0/1
+20   Sales                            active    Fa0/2
+```
+
+What is the likely cause? Which port should be corrected?
+
+<details>
+<summary>Diagnosis and suggested fix</summary>
+
+Fa0/2 is assigned to VLAN 20 rather than VLAN 10. Hosts share an IP subnet but are in separate Layer 2 broadcast domains; ARP requests cannot reach the other host.
+
+On a Cisco IOS-style lab switch with VLAN 10 already created:
+
+```text
+S1# configure terminal
+S1(config)# interface FastEthernet0/2
+S1(config-if)# switchport mode access
+S1(config-if)# switchport access vlan 10
+S1(config-if)# end
+S1# show vlan brief
+```
+
+Expected: both Fa0/1 and Fa0/2 appear in VLAN 10. Repeat the ping from PC-A to 192.168.10.20. It should succeed once ARP resolves, provided the links and host configurations are correct.
+
+Hinglish: Dono PCs ka subnet same hai, lekin switch par alag VLAN mein hain. Pehle ports ki VLAN membership check karo, IP address badalne ki zarurat nahi hai.
+
+</details>
+
+### Verification checklist
+
+- Check that both switch ports are up.
+- Confirm both hosts have the correct /26 mask.
+- Check `show vlan brief` and `show interfaces fa0/2 switchport`.
+- Verify Fa0/2's access VLAN is 10 after the change.
+- Repeat the ping and record the actual result.
+
+**Verification status:** Configuration and results are proposed for practice; no simulator or physical switch execution is claimed.
+
+**Interview takeaway:** When two hosts on the same subnet cannot communicate, verify their access VLANs before changing IP settings.
