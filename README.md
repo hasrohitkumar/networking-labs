@@ -143,3 +143,82 @@ Hinglish: Dono PCs ka subnet same hai, lekin switch par alag VLAN mein hain. Peh
 **Verification status:** Configuration and results are proposed for practice; no simulator or physical switch execution is claimed.
 
 **Interview takeaway:** When two hosts on the same subnet cannot communicate, verify their access VLANs before changing IP settings.
+
+
+## Lab 03 — Troubleshooting an 802.1Q trunk
+
+**Objective:** Identify an allowed-VLAN mismatch between two switches without disrupting working traffic.
+
+### Topology and addressing
+
+```text
+Admin-A -- Fa0/1 [S1] Fa0/2 -- Sales-A
+                   Gi0/1
+                     | 802.1Q trunk
+                   Gi0/1
+Admin-B -- Fa0/1 [S2] Fa0/2 -- Sales-B
+```
+
+| Host | Switch | VLAN | IPv4 address |
+| --- | --- | --- | --- |
+| Admin-A | S1 | 10 | 192.168.10.10/26 |
+| Admin-B | S2 | 10 | 192.168.10.20/26 |
+| Sales-A | S1 | 20 | 192.168.10.70/26 |
+| Sales-B | S2 | 20 | 192.168.10.80/26 |
+
+Both VLANs exist on both switches, their access ports are correct, and the trunk link is up. Same-VLAN hosts do not require a router.
+
+### Fault case
+
+In this illustrative scenario, Admin-A can ping Admin-B, but Sales-A cannot ping Sales-B. Compare the allowed VLAN lists at each end of the trunk.
+
+Sample output (abridged; not captured from actual devices):
+
+```text
+S1# show interfaces trunk
+Port    Mode  Encapsulation  Status    Native vlan
+Gi0/1   on    802.1q         trunking  1
+
+Port    Vlans allowed on trunk
+Gi0/1   10,20
+
+S2# show interfaces trunk
+Port    Mode  Encapsulation  Status    Native vlan
+Gi0/1   on    802.1q         trunking  1
+
+Port    Vlans allowed on trunk
+Gi0/1   10
+```
+
+Why does VLAN 10 work while VLAN 20 fails? How would you fix the trunk without interrupting VLAN 10?
+
+<details>
+<summary>Diagnosis and suggested fix</summary>
+
+VLAN 20 is missing from S2's allowed list. A trunk can be operational while selectively dropping frames for disallowed VLANs.
+
+On the isolated IOS-style lab switch, add VLAN 20 to the existing list:
+
+```text
+S2# configure terminal
+S2(config)# interface GigabitEthernet0/1
+S2(config-if)# switchport trunk allowed vlan add 20
+S2(config-if)# end
+```
+
+The keyword `add` preserves VLAN 10. A bare `switchport trunk allowed vlan 20` would replace the list, creating another fault.
+
+Hinglish: Trunk up hai aur VLAN 10 chal raha hai, isliye poori link down nahi hai. Dono taraf allowed VLAN list compare karo; sirf missing VLAN add karo.
+
+</details>
+
+### Verification checklist
+
+- Check access membership with `show vlan brief` on each switch.
+- Check `show interfaces trunk` at both ends: VLANs 10 and 20 should be allowed, active and forwarding.
+- Ping across the switches within VLAN 10 and within VLAN 20; both pairs should communicate.
+- Record actual results; if either still fails, check spanning tree and MAC learning before changing host IP settings.
+
+**Verification status:** Sample commands and expected outcomes are simulated practice material. No hardware or simulator run is claimed.
+
+**Interview takeaway:** Use a working VLAN as a control. A healthy trunk link does not prove every VLAN is passing traffic.
