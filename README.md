@@ -2,6 +2,18 @@
 
 A growing collection of hands-on networking practice focused on CCNA fundamentals: IPv4 addressing, switching, routing, and troubleshooting. The exercises are designed for a local simulator; they are study resources, not a record of production networking experience.
 
+## Start here
+
+| Resource | Focus |
+| --- | --- |
+| [Lab 01 — IPv4 subnetting](#lab-01--ipv4-subnetting) | CIDR, host ranges and masks |
+| [Tool 01 — Subnet calculator](#tool-01--offline-ipv4-subnet-calculator) | Offline Python utility with unit tests |
+| [Lab 02 — Access VLAN](#lab-02--troubleshooting-an-access-vlan) | Diagnose failed same-subnet pings |
+| [Lab 03 — 802.1Q trunk](#lab-03--troubleshooting-an-8021q-trunk) | Isolate a missing allowed VLAN |
+| [Lab 04 — Inter-VLAN routing](labs/04-inter-vlan-routing.md) | Router-on-a-stick and default gateway troubleshooting |
+
+**Suggested practice:** Start with the subnetting exercise, check your calculation with the Python utility, then follow the switching and routing labs in order. For each fault, write down the symptom, first diagnostic check, proposed fix and expected result before opening the answer. If you run a simulator, record the actual result separately.
+
 ## Lab 01 — IPv4 subnetting
 
 **Objective:** Divide a private /24 network into four equal subnets and assign valid host addresses without overlap.
